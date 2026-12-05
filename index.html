@@ -187,6 +187,10 @@ body.cliente .app{grid-template-columns:minmax(0,1fr)}
 .qtxt{font-size:1rem;font-weight:600;color:var(--ink)}
 .codebox .code.small{font-size:.85rem;letter-spacing:0;overflow-wrap:anywhere}
 input[type=email],input[type=tel]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+dialog.invitar{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);padding:20px}
+dialog.invitar::backdrop{background:rgba(0,0,0,.45)}
+dialog.invitar .grid2{gap:12px}
+dialog.invitar textarea{min-height:130px}
 </style>
 </head>
 <body>
@@ -199,6 +203,7 @@ input[type=email],input[type=tel]{width:100%;background:var(--bg);border:1px sol
     <label for="bizSel" class="lbl">Negocio</label>
     <select id="bizSel"></select>
     <button class="btn" id="newBiz" type="button">+ Nuevo negocio</button>
+    <button class="btn ghost" id="invitarBtn" type="button">Invitar prospecto</button>
     <button class="btn ghost" id="exportBtn" type="button">Exportar plan</button>
   </div>
 </header>
@@ -794,13 +799,44 @@ function textoParaCliente(){
   if (enlaceCliente()) L.push("", "Puedes responderlas aquí:", enlaceCliente());
   return L.join("\n");
 }
-/** wa.me con el WhatsApp del cliente (10 dígitos de México → 52…). Sin número, WhatsApp deja elegir el contacto. */
-function enlaceWhatsApp(){
-  let tel = str(actual.perfil.telefono).replace(/\D/g,"");
+/** wa.me con un WhatsApp (10 dígitos de México → 52…). Sin número, WhatsApp deja elegir el contacto. */
+function waLink(telefono, texto){
+  let tel = str(telefono).replace(/\D/g,"");
   if (tel.length === 10) tel = "52" + tel;
   // Sin "//" seguidas: al servir la página, Apps Script borra lo que sigue a // aunque esté dentro de un texto.
-  return "https:\/\/wa.me\/" + tel + "?text=" + encodeURIComponent(textoParaCliente());
+  return "https:\/\/wa.me\/" + tel + "?text=" + encodeURIComponent(texto);
 }
+const enlaceWhatsApp = () => waLink(actual.perfil.telefono, textoParaCliente());
+
+/* Invitar a un prospecto nuevo: le manda el cuestionario en blanco. Al enviarlo, su negocio aparece en la hoja con origen = cliente. */
+const URL_INVITACION = URL_CLIENTE ? URL_CLIENTE.split("?")[0] : "";
+function textoInvitacion(nombre){
+  return `Hola${nombre ? " "+nombre.split(" ")[0] : ""}, para preparar tu plan de marketing necesito conocer tu negocio. Llena este cuestionario (toma unos 10 minutos):\n${URL_INVITACION}\n\nAl terminar te da un código para dar seguimiento a tu plan.`;
+}
+function invitarProspecto(){
+  if (!URL_INVITACION) return toast("Falta la dirección pública de la app.");
+  const nombre = el("input",{type:"text",id:"inv_nombre",placeholder:"Ej. Laura Gómez",autocomplete:"off"});
+  const tel = el("input",{type:"tel",id:"inv_tel",placeholder:"10 dígitos, opcional",autocomplete:"off"});
+  const msg = el("textarea",{id:"inv_msg"}); msg.value = textoInvitacion("");
+  let editado = false;
+  msg.addEventListener("input", ()=>{ editado = true; });
+  nombre.addEventListener("input", ()=>{ if (!editado) msg.value = textoInvitacion(nombre.value.trim()); });
+  const dlg = el("dialog",{class:"invitar","aria-labelledby":"inv_t"},
+    el("h3",{id:"inv_t",text:"Invitar a un prospecto"}),
+    el("p",{class:"small muted",text:"Le mandas el cuestionario en blanco. Cuando lo envíe, su negocio aparece en tu lista con su código y te llega un aviso por correo."}),
+    el("div",{class:"grid2"},
+      el("div",{class:"field"}, el("label",{for:"inv_nombre",text:"Nombre (opcional)"}), nombre),
+      el("div",{class:"field"}, el("label",{for:"inv_tel",text:"WhatsApp (opcional)"}), tel)),
+    el("div",{class:"field",style:"margin-top:12px"}, el("label",{for:"inv_msg",text:"Mensaje"}), msg),
+    el("div",{class:"actions",style:"margin-top:14px"},
+      el("button",{class:"btn primary",type:"button",onclick:()=>window.open(waLink(tel.value, msg.value),"_blank","noopener")},"Enviar por WhatsApp"),
+      el("button",{class:"btn",type:"button",onclick:()=>copiar(msg.value)},"Copiar mensaje"),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>copiar(URL_INVITACION)},"Copiar solo el enlace"),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>dlg.close()},"Cerrar")));
+  dlg.addEventListener("close", ()=>dlg.remove());
+  document.body.append(dlg); dlg.showModal(); nombre.focus();
+}
+$("#invitarBtn").addEventListener("click", invitarProspecto);
 async function enviarPorCorreo(){
   const btn = $("#correoBtn"), email = str(actual.perfil.email).trim();
   if (btn.dataset.confirmar !== "1"){ btn.dataset.confirmar = "1"; btn.textContent = `¿Enviar a ${email}?`; return; }
