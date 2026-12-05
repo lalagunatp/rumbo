@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual del consultor · Rumbo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Manual del modo consultor. Mismos colores y tipografías que index.html. */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --sunk:#E8EEEA; --ink:#13201C; --muted:#5A6A64; --line:#D5DDD8;
+  --primary:#0F5C4D; --primary-ink:#FFFFFF; --primary-soft:#DDEDE7;
+  --accent:#C98204; --accent-soft:#FBEED2;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1412; --surface:#15201C; --sunk:#1B2824; --ink:#E5EEEA; --muted:#93A59E; --line:#2A3833;
+  --primary:#55BFA3; --primary-ink:#04231B; --primary-soft:#173129;
+  --accent:#F0B03C; --accent-soft:#3A2B0F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1412; --surface:#15201C; --sunk:#1B2824; --ink:#E5EEEA; --muted:#93A59E; --line:#2A3833;
+  --primary:#55BFA3; --primary-ink:#04231B; --primary-soft:#173129;
+  --accent:#F0B03C; --accent-soft:#3A2B0F; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.4rem;font-weight:800;margin-top:8px}
+p,ul,ol{margin:0}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+b{font-weight:600}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(16px,env(safe-area-inset-left,0px));
+  border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-family:var(--f-display);font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.brand span{color:var(--muted);font-size:.85rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);text-decoration:none;font-weight:500}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1100px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:24px 12px 24px 16px}
+nav.toc p{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px 8px}
+nav.toc a{display:block;padding:6px 8px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.9rem}
+nav.toc a:hover{background:var(--primary-soft);color:var(--ink)}
+main{padding:28px 24px 64px;min-width:0}
+.lead{color:var(--muted);font-size:1.05rem;margin-top:8px;max-width:68ch}
+section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-top:20px;
+  display:flex;flex-direction:column;gap:12px}
+section p,section li{max-width:72ch}
+section ul,section ol{padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+.note{font-size:.88rem;color:var(--muted);background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;max-height:none;padding:16px 16px 0}
+  nav.toc a{display:inline-block}
+  main{padding:20px 16px 48px}
+  section{padding:18px 16px}
+}
+@media print{
+  .top .btn,nav.toc{display:none}
+  .layout{display:block}
+  section{break-inside:avoid;border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="var(--primary)" stroke-width="2"/><path d="M17 5 L21 17 L17 29 L13 17 Z" fill="var(--accent)"/><path d="M17 5 L21 17 L13 17 Z" fill="var(--primary)"/></svg>
+    <div><b>Rumbo</b><br><span>Manual del consultor</span></div>
+  </div>
+  <a class="btn primary" href="./?modo=completo">← Volver a la app</a>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contenido del manual">
+  <p>Contenido</p>
+  <a href="#entrar">Entrar a la app</a>
+  <a href="#recorrido">El recorrido completo</a>
+  <a href="#perfil">1. Perfil del negocio</a>
+  <a href="#diagnostico">2. Diagnóstico y rumbo</a>
+  <a href="#clientes">3. Clientes ideales</a>
+  <a href="#campanas">4. Campañas</a>
+  <a href="#contenido">5. Calendario de contenido</a>
+  <a href="#numeros">6. Números del embudo</a>
+  <a href="#chat">Pregúntale al consultor y exportar</a>
+  <a href="#invitar">Invitar prospectos</a>
+  <a href="#problemas">Límites, costos y problemas</a>
+</nav>
+
+<main>
+<h1>Manual de uso de Rumbo · Modo consultor</h1>
+<p class="lead">Cómo usar la app completa de Rumbo, la que abre el consultor en <code>https://lalagunatp.github.io/rumbo/?modo=completo</code>. El modo cliente (solo el cuestionario) no se cubre aquí.</p>
+
+<section id="entrar">
+  <h2>Entrar a la app</h2>
+  <p>El consultor entra siempre por <a href="./?modo=completo">https://lalagunatp.github.io/rumbo/?modo=completo</a>. Sin <code>?modo=completo</code> se abre el cuestionario del cliente, no la app completa. Guarda ese enlace en tus favoritos.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Elemento</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td>Selector <b>Negocio</b></td><td>Cambia entre los negocios que tienes abiertos en este navegador.</td></tr>
+      <tr><td><b>+ Nuevo negocio</b></td><td>Crea un negocio en blanco y te lleva al perfil.</td></tr>
+      <tr><td><b>Invitar prospecto</b></td><td>Manda el cuestionario en blanco a alguien nuevo por WhatsApp o copiando el mensaje (ver <a href="#invitar">Invitar prospectos</a>).</td></tr>
+      <tr><td><b>Exportar plan</b></td><td>Descarga el plan completo del negocio en un archivo de texto (.md).</td></tr>
+      <tr><td>Menú de etapas</td><td>Perfil, Diagnóstico y rumbo, Clientes ideales, Campañas, Calendario de contenido, Números del embudo, Pregúntale al consultor y este Manual. Una etapa terminada queda marcada.</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Código de acceso.</b> Cada negocio tiene un código con la forma <code>RB-XXXX-XXXX</code>, visible arriba de cada etapa con el botón <b>Copiar código</b>. El navegador recuerda los códigos que abres. Desde otra computadora o teléfono, abre el plan en <b>Perfil del negocio</b>, en el recuadro <b>«¿Ya tienes un plan? Ábrelo con tu código»</b>.</p>
+  <p><b>Negocio de ejemplo.</b> La primera vez verás a Yoga Central, un caso de muestra. Sirve para conocer la app, pero no usa al consultor ni se guarda. Para trabajar sobre él, pulsa <b>Guardar como mío</b> en el perfil y se convierte en un negocio tuyo con código propio.</p>
+  <p><b>Guardado.</b> Todo se guarda en la nube (la hoja de Google de consultorrumbo@gmail.com). Junto al código verás «Guardando…» y luego «Guardado en la nube». Un negocio solo se guarda si tiene correo y el aviso de privacidad aceptado.</p>
+</section>
+
+<section id="recorrido">
+  <h2>El recorrido completo</h2>
+  <p>Un plan se arma en este orden. Cada etapa usa lo que generaron las anteriores, así que conviene no saltarse pasos.</p>
+  <ol>
+    <li><b>Perfil del negocio</b>: llenas los datos y guardas.</li>
+    <li><b>Diagnóstico y rumbo</b>: generas el diagnóstico; antes, si el negocio compite en una zona, investiga la competencia.</li>
+    <li><b>Preguntas para el cliente</b>: se las haces en la sesión o se las mandas; con sus respuestas regeneras el diagnóstico.</li>
+    <li><b>Clientes ideales</b>: buscas señales del mercado y luego generas los perfiles de cliente.</li>
+    <li><b>Campañas</b>: calculas distancias (si tiene dirección), pides 3 propuestas y creas la campaña.</li>
+    <li><b>Calendario de contenido</b>: generas 4 semanas de publicaciones.</li>
+    <li><b>Números del embudo</b>: revisas si la inversión en anuncios es rentable.</li>
+    <li><b>Exportar plan</b>: descargas el plan para entregarlo.</li>
+  </ol>
+  <p>Cada consulta al consultor tarda entre 20 segundos y 1 minuto; las búsquedas en internet (competencia, propuestas y señales) tardan de 1 a 4 minutos. Mientras trabaja, los botones del consultor quedan desactivados.</p>
+</section>
+
+<section id="perfil">
+  <h2>1. Perfil del negocio</h2>
+  <p>El perfil es la base de todo: el consultor solo sabe lo que escribas aquí. Mientras más concreto (precios, ciudad, clientes reales), mejor sale el plan.</p>
+  <p><b>Qué llenar.</b> Nombre, giro, ciudad y zona, etapa, qué vende y a qué precio, quién le compra, qué problema resuelve, por qué elegirlo, competidores, canales que usa, presupuesto mensual para anuncios, moneda, objetivo, equipo y tiempo disponible, y datos actuales (ventas, clientes, seguidores).</p>
+  <p><b>Tipo de negocio.</b> Según lo que elijas (local físico, inmobiliaria, servicio a domicilio, venta en línea o B2B) aparecen preguntas extra: dirección del local, zona de los inmuebles, cobertura, envíos o quién decide la compra. Escribe las direcciones completas: con ellas la app ubica el negocio en Google Maps y encuentra accesos, lugares cercanos y competidores.</p>
+  <p><b>Lista de precios o folleto.</b> Bajo «¿Qué vendes y a qué precio?» puedes subir hasta 3 archivos (PDF hasta 8 MB, JPG o PNG hasta 5 MB). El consultor los lee una vez y usa productos, precios y promociones en todo el plan.</p>
+  <p><b>Contacto y privacidad.</b> Para guardar se necesitan un correo válido del cliente y la casilla del aviso de privacidad marcada. El WhatsApp es opcional, pero sirve para mandarle las preguntas.</p>
+  <ul>
+    <li><b>Guardar perfil</b>: guarda sin consultar a la IA.</li>
+    <li><b>Guardar y generar diagnóstico</b>: guarda y pasa directo al diagnóstico.</li>
+    <li><b>Eliminar negocio</b>: borra todos sus datos de la hoja y sus archivos. Pide confirmación con un segundo clic y no se puede deshacer.</li>
+  </ul>
+</section>
+
+<section id="diagnostico">
+  <h2>2. Diagnóstico y rumbo</h2>
+  <p>Aquí el consultor dice dónde está el negocio hoy y qué hacer en los próximos 90 días. Pulsa <b>Generar diagnóstico</b>; tarda menos de un minuto.</p>
+  <p><b>Qué entrega.</b> Un resumen, la «Brújula del negocio» (6 áreas calificadas de 1 a 5), propuesta de valor, posicionamiento, FODA, 2 o 3 líneas de negocio con prioridad, el rumbo de 90 días en 3 fases, indicadores con metas, casos de referencia y alertas legales o de operación.</p>
+  <p><b>Competencia en tu zona.</b> Con <b>Investigar competencia</b> el consultor busca en internet a los negocios que compiten en la zona del perfil: qué ofrecen, precios, dónde se anuncian, reputación, huecos y cómo diferenciarse. Tarda alrededor de un minuto. Hazlo antes del diagnóstico para que lo tome en cuenta; si lo actualizas después, la app te avisa que regeneres el diagnóstico. Una fuente marcada «no verificada» es una página que el buscador no trajo: ábrela antes de citar el dato.</p>
+  <p><b>Preguntas para ampliar el panorama.</b> Después del diagnóstico, el consultor prepara de 8 a 10 preguntas: unas completan datos que faltan y otras ayudan al cliente a ver más allá. Tienes tres formas de usarlas:</p>
+  <ul>
+    <li><b>En la sesión</b>: escribe la respuesta del cliente debajo de cada pregunta.</li>
+    <li><b>Enviar por WhatsApp</b>: abre WhatsApp con el mensaje, las preguntas pendientes y el enlace personal del cliente (<code>https://lalagunatp.github.io/rumbo/?codigo=RB-XXXX-XXXX</code>). Tú pulsas Enviar.</li>
+    <li><b>Enviar por correo</b>: solo si el perfil tiene correo. Pide confirmación y sale desde consultorrumbo@gmail.com. No se puede reenviar al mismo cliente antes de 10 minutos.</li>
+  </ul>
+  <p>También está <b>Copiar mensaje</b> para mandarlo por otro canal.</p>
+  <p><b>Cuando el cliente responde</b> te llega un aviso por correo. Pulsa <b>Traer respuestas del cliente</b> y luego <b>Regenerar diagnóstico</b> para que las incorpore. <b>Nuevas preguntas</b> conserva las ya respondidas y cambia solo las pendientes.</p>
+</section>
+
+<section id="clientes">
+  <h2>3. Clientes ideales</h2>
+  <p>Esta etapa tiene dos partes: primero lo que dice el mercado en internet y después los perfiles de cliente, que se apoyan en esas señales.</p>
+  <p><b>Lo que dice el mercado.</b> Pulsa <b>Buscar señales</b>. El consultor hace 3 búsquedas a la vez en la zona del negocio:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Grupo</th><th>Qué busca</th></tr></thead>
+    <tbody>
+      <tr><td>Demanda y dolor</td><td>Gente que pide una solución («¿me recomiendan…?») o describe el problema</td></tr>
+      <tr><td>Parches y cambio de proveedor</td><td>Soluciones improvisadas y quejas de la competencia, incluidas reseñas de 3 estrellas o menos en Google Maps</td></tr>
+      <tr><td>Momento oportuno</td><td>Aperturas, obras, vacantes, temporadas o reglas nuevas que vuelven urgente la necesidad</td></tr>
+    </tbody>
+  </table></div>
+  <p>Tarda de 2 a 4 minutos y cuenta como 4 consultas. Cada grupo se guarda al terminar; si uno falla aparece <b>Reintentar</b> solo para ese grupo.</p>
+  <ul>
+    <li><b>Oportunidades</b>: segmentos calificados de 0 a 100 (dolor, encaje, momento, alcance y evidencia). Las de 80 o más son las más fuertes. Las de menos de 50 no se muestran.</li>
+    <li><b>Señales que la respaldan</b>: cada una con su fuente. «Fuente no verificada» = revísala antes de usarla.</li>
+    <li><b>Borrador de primer contacto</b>: un mensaje corto para copiar. Rumbo nunca lo envía; úsalo solo por canales públicos y profesionales.</li>
+    <li><b>Patrones que se repiten</b> y <b>Valida en 7 días antes de invertir</b>: qué confirmar con conversaciones reales antes de gastar en anuncios.</li>
+  </ul>
+  <p class="note">Son posibles clientes según señales públicas, no clientes confirmados.</p>
+  <p><b>Perfiles de cliente.</b> Pulsa <b>Generar perfiles</b>: salen de 3 a 4 perfiles con necesidad, motivación, objeciones, dónde encontrarlos, mensaje y oferta de entrada. Si ya buscaste señales, los perfiles se basan en ellas. <b>Crear campaña para este perfil</b> te lleva a Campañas con ese público ya elegido.</p>
+</section>
+
+<section id="campanas">
+  <h2>4. Campañas</h2>
+  <p>Aquí se diseñan las campañas de anuncios listas para montarse en cada plataforma. La pantalla va de arriba abajo en este orden.</p>
+  <p><b>Distancias a lugares de referencia.</b> Solo aparece en negocios con dirección (local, inmobiliaria o servicio a domicilio). Escribe hasta 8 lugares que le importan al cliente (zona industrial, estadio, universidad…), uno por línea, y pulsa <b>Calcular distancias</b>. Google Maps da los kilómetros y minutos en auto, y el consultor los usa en los anuncios («a 10 min de…»). Revisa la última columna: si Google ubicó otro lugar, escribe la colonia o la ciudad y vuelve a calcular.</p>
+  <p><b>Propuestas del consultor.</b> <b>Proponer 3 campañas</b> busca en internet costos de referencia y lo que anuncia la competencia, y propone 3 caminos distintos (plataforma, público u objetivo), con uno recomendado. Tarda alrededor de un minuto. En cada propuesta:</p>
+  <ul>
+    <li><b>Diseñar esta campaña</b>: la crea tal cual.</li>
+    <li><b>Ajustar antes</b>: copia la propuesta al formulario para cambiar público, presupuesto u oferta.</li>
+  </ul>
+  <p><b>Define tu campaña.</b> Si prefieres empezar de cero, llena público, plataforma, objetivo, presupuesto total, duración (14, 30, 60 o 90 días) y oferta, y pulsa <b>Crear campaña</b>.</p>
+  <p><b>Guía para montarla.</b> Al elegir plataforma y objetivo aparece una guía: qué elegir en la plataforma, qué se necesita antes (píxel, portafolio comercial, canal vinculado), qué llenar en cada nivel, dónde llegan los prospectos, qué medir y cambios recientes. Si la combinación no conviene, la guía lo avisa en otro color. <b>Abrir…</b> lleva al administrador de anuncios de esa plataforma.</p>
+  <p><b>Qué trae cada campaña.</b></p>
+  <ul>
+    <li>Presupuesto por día, duración e inversión total.</li>
+    <li>Público: ubicación, edad, intereses o palabras clave y exclusiones.</li>
+    <li>Estructura de conjuntos o grupos de anuncios.</li>
+    <li>3 anuncios distintos para prueba A/B, cada uno con <b>Copiar texto</b>.</li>
+    <li><b>Brief para la IA de imagen o video</b>: escena, textos exactos, guion de voz y lo que hay que evitar, listo para pegar en una herramienta de IA con <b>Copiar brief</b>. Si una frase de voz es demasiado larga para su escena, la app avisa para que la acortes.</li>
+    <li>Embudo y seguimiento, metas, puntos a revisar antes de publicar y el siguiente paso.</li>
+    <li>La guía de montaje de esa plataforma, al final.</li>
+  </ul>
+  <p><b>Eliminar</b> borra una campaña. Las cifras de resultados esperados son estimaciones, no promesas.</p>
+</section>
+
+<section id="contenido">
+  <h2>5. Calendario de contenido</h2>
+  <p><b>Generar calendario</b> crea 4 semanas de publicaciones orgánicas para los 2 o 3 canales más importantes del negocio, con 4 piezas por semana. Arriba muestra los pilares de contenido con su porcentaje (por ejemplo, educativo 30 %). Cada semana trae un tema y una tabla con día, canal, formato, idea, texto sugerido y objetivo (alcance, confianza o venta). Hazlo después de las campañas para que el contenido las acompañe.</p>
+</section>
+
+<section id="numeros">
+  <h2>6. Números del embudo</h2>
+  <p>Esta calculadora dice si la cuenta sale antes de invertir. No usa al consultor: los resultados cambian al instante.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Dato que escribes</th><th>Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><td>Inversión mensual en anuncios</td><td>3,000 MXN</td></tr>
+      <tr><td>Costo por prospecto</td><td>60 MXN</td></tr>
+      <tr><td>Prospectos que compran (%)</td><td>10 %</td></tr>
+      <tr><td>Venta promedio por mes</td><td>800 MXN</td></tr>
+      <tr><td>Meses que se queda un cliente</td><td>6</td></tr>
+      <tr><td>Margen de ganancia (%)</td><td>40 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>Con eso calcula prospectos al mes, clientes nuevos, costo por cliente (CAC), ganancia por cliente en su vida (LTV), la relación LTV/CAC y las ventas del primer mes. El veredicto:</p>
+  <ul>
+    <li><b>Números sanos</b> (LTV/CAC de 3 o más): puedes subir el presupuesto poco a poco.</li>
+    <li><b>Ajustado</b> (entre 1 y 3): recuperas la inversión con poco margen; mejora la conversión y la retención antes de invertir más.</li>
+    <li><b>La campaña pierde dinero</b> (menos de 1): baja el costo por prospecto, mejora la conversión o sube el precio.</li>
+  </ul>
+  <p>Si no conoces el costo por prospecto, empieza con un supuesto y corrígelo con los datos de la primera semana de campaña.</p>
+</section>
+
+<section id="chat">
+  <h2>Pregúntale al consultor y exportar el plan</h2>
+  <p><b>Pregúntale al consultor</b> es un chat para dudas del día a día: precios, mensajes, qué publicar, cómo cerrar una venta. Responde con todo el contexto del negocio (perfil, diagnóstico, señales, perfiles y campañas). Escribe y pulsa Enter, o usa una de las preguntas sugeridas, como «¿Qué hago primero esta semana?». Se guardan los últimos 40 mensajes.</p>
+  <p><b>Exportar plan</b> (barra superior) descarga un archivo <code>.md</code> con el plan completo: perfil, competencia, señales del mercado, diagnóstico, perfiles, campañas con sus briefs y calendario. Se abre con cualquier editor de texto y se puede pegar en Google Docs o Word para darle formato antes de entregarlo.</p>
+</section>
+
+<section id="invitar">
+  <h2>Invitar prospectos y recibir clientes nuevos</h2>
+  <p>Un prospecto puede llenar su propio cuestionario y tú recibes su negocio listo para analizar.</p>
+  <ol>
+    <li>Pulsa <b>Invitar prospecto</b> en la barra superior.</li>
+    <li>Escribe su nombre y su WhatsApp (los dos son opcionales). El mensaje se arma solo y puedes editarlo.</li>
+    <li>Pulsa <b>Enviar por WhatsApp</b> y luego Enviar dentro de WhatsApp. También puedes <b>Copiar mensaje</b> o <b>Copiar solo el enlace</b> (<code>https://lalagunatp.github.io/rumbo/</code>) para mandarlo por otro canal.</li>
+    <li>El prospecto llena el cuestionario y lo envía. Recibe un código de seguimiento.</li>
+    <li>Te llega un correo a consultorrumbo@gmail.com con sus datos y su código.</li>
+    <li>En <b>Perfil del negocio</b>, escribe ese código en «¿Ya tienes un plan? Ábrelo con tu código» y pulsa <b>Abrir</b>. A partir de ahí sigues el recorrido normal.</li>
+  </ol>
+  <p class="note">El prospecto no ve la IA ni el diagnóstico: solo su cuestionario. El código funciona como llave del negocio, así que no lo compartas en grupos ni publicaciones.</p>
+</section>
+
+<section id="problemas">
+  <h2>Límites, costos y qué hacer si algo falla</h2>
+  <p><b>Límites diarios.</b> Cada negocio puede hacer 40 consultas al consultor por día, y toda la app 600. Buscar señales cuenta como 4. La pestaña <b>Uso</b> de la hoja de cálculo registra cada consulta con su costo estimado en dólares.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Acción</th><th>Costo estimado (USD)</th></tr></thead>
+    <tbody>
+      <tr><td>Respuesta del chat</td><td>0.05</td></tr>
+      <tr><td>Diagnóstico completo</td><td>0.20 a 0.40</td></tr>
+      <tr><td>Señales del mercado (las 4 consultas)</td><td>0.40 a 0.80</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Mensaje o síntoma</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>«El consultor tardó demasiado»</td><td>Espera un momento e intenta de nuevo.</td></tr>
+      <tr><td>«La respuesta llegó incompleta»</td><td>Pulsa el mismo botón otra vez.</td></tr>
+      <tr><td>«Llegaste al límite de consultas de hoy»</td><td>Vuelve al día siguiente.</td></tr>
+      <tr><td>«No se guardó» junto al código</td><td>Revisa tu internet y que el perfil tenga correo y aviso aceptado.</td></tr>
+      <tr><td>Un grupo de señales «no se completó»</td><td>Pulsa <b>Reintentar</b> en ese grupo.</td></tr>
+      <tr><td>Muchas fuentes «no verificadas»</td><td>Abre cada enlace antes de usar el dato.</td></tr>
+      <tr><td>Un negocio no aparece en el selector</td><td>Ábrelo con su código en Perfil del negocio: el navegador solo recuerda los códigos que ya abriste en él.</td></tr>
+      <tr><td>No ves un cambio recién publicado</td><td>Recarga sin caché con Ctrl + F5.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Si el error se repite, el registro de cada consulta está en Apps Script, en <b>Ejecuciones</b>.</p>
+</section>
+</main>
+</div>
+</body>
+</html>
