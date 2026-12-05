@@ -131,6 +131,8 @@ tr:last-child td{border-bottom:0}
 details>summary{cursor:pointer;color:var(--primary);font-weight:600}
 .ad{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .ad .t{font-weight:700}
+.ad .brief summary{cursor:pointer;font-size:.82rem;font-weight:600}
+.ad .brief pre{white-space:pre-wrap;font-size:.75rem;line-height:1.45;background:var(--primary-soft);border-radius:6px;padding:10px;margin:8px 0;max-height:320px;overflow:auto}
 .ad .cta{align-self:flex-start;font-size:.8rem;font-weight:600;background:var(--primary);color:var(--primary-ink);padding:3px 10px;border-radius:6px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -719,6 +721,12 @@ function pedirCompetencia(){
   generar({ tipo:"competencia", host, label:"Investigando la competencia en internet",
     onDone: c => { actual.perfil.competencia = c; save(); render(); toast("Análisis de competencia listo."); } });
 }
+/* Enlace a la fuente. Code.gs marca verificada:false cuando el buscador no trajo esa página. */
+function fuenteLink(x){
+  if (!/^https?:/.test(str(x?.fuente))) return null;
+  return el("span",{class:"small"}, el("a",{href:str(x.fuente),target:"_blank",rel:"noopener"},"Ver fuente"),
+    x.verificada===false && el("span",{class:"muted",title:"El buscador no trajo esta página: ábrela y revísala antes de usar el dato.",text:" · fuente no verificada"}));
+}
 function seccionCompetencia(){
   const c = actual.perfil.competencia, d = actual.diagnostico;
   const box = el("div",{id:"compHost",class:"sect"});
@@ -738,7 +746,7 @@ function seccionCompetencia(){
     el("p",{class:"small"}, el("b",{text:"Reputación: "}), str(x.reputacion)),
     el("p",{class:"small"}, el("b",{text:"Fuerte en: "}), str(x.fortaleza)),
     el("p",{class:"small"}, el("b",{text:"Flojo en: "}), str(x.debilidad)),
-    /^https?:/.test(str(x.fuente)) && el("a",{class:"small",href:str(x.fuente),target:"_blank",rel:"noopener"},"Ver fuente")))));
+    fuenteLink(x)))));
   if (c.precios) box.append(el("div",{class:"panel sect"}, el("span",{class:"eyebrow",text:"Precios en el mercado"}), el("p",{text:str(c.precios)})));
   box.append(el("div",{class:"grid2"},
     el("div",{class:"panel sect"}, el("h3",{text:"Huecos que nadie atiende"}), el("ul",{class:"clean"}, arr(c.huecos).map(x=>el("li",{text:str(x)})))),
@@ -885,6 +893,7 @@ function vClientes(v){
   const ps = actual.personas;
   v.append(head("Etapa 3","Clientes ideales","Perfiles de cliente (buyer persona) con lo que les motiva, lo que les frena y el mensaje que sí les habla.",
     el("button",{class:"btn "+(ps?"":"primary"),type:"button","data-ai":true,onclick:pedirPersonas}, ps?"Regenerar perfiles":"Generar perfiles")));
+  if (!actual.ejemplo) v.append(seccionSenales());
   const host = el("div",{id:"persHost",class:"sect"}); v.append(host);
   if (!ps){ if(!necesitaPerfil(host)) host.append(el("div",{class:"empty"}, el("p",{text:"Aún no hay perfiles de cliente para este negocio."}))); return; }
   host.append(el("div",{class:"cards"}, arr(ps).map(p=>el("div",{class:"card"},
@@ -903,6 +912,100 @@ function pedirPersonas(){
   if (!actual.perfil.oferta){ toast("Completa el perfil primero."); return; }
   generar({ tipo:"personas", host: $("#persHost"), label:"Perfiles de cliente ideal",
     onDone: d => { actual.personas = arr(d); save(); render(); toast("Perfiles listos."); } });
+}
+
+/* Señales del mercado: lo que la gente pide y de qué se queja en internet. Code.gs busca los 3 grupos en
+   ejecuciones separadas (cada una con sus 6 min), se lanzan a la vez y cada grupo se guarda al llegar.
+   Al final una llamada sin búsqueda los consolida. Vive en actual.senales (hoja Senales). */
+const GRUPOS_SEN = {demanda:"Demanda y dolor", cambio:"Parches y cambio de proveedor", momento:"Momento oportuno"};
+const senalesDe = s => Object.keys(GRUPOS_SEN).flatMap(g => arr(s?.grupos?.[g]?.senales));
+async function pedirSenales(soloGrupos){
+  if (actual.ejemplo){ toast("Guarda el negocio como tuyo en el perfil para usar el consultor."); tab="perfil"; render(); return; }
+  if (!actual.perfil.acepto_privacidad){ toast("Acepta el aviso de privacidad en el perfil para continuar."); tab="perfil"; render(); return; }
+  if (!actual.perfil.oferta){ toast("Completa el perfil primero."); return; }
+  const host = $("#senHost"); if (!host || busy) return;
+  const negocio = actual, grupos = soloGrupos || Object.keys(GRUPOS_SEN);
+  // Actualizar todo empieza de cero; reintentar un grupo conserva los demás.
+  const s = soloGrupos && negocio.senales ? negocio.senales : {grupos:{}};
+  s.grupos = s.grupos || {}; s.errores = {...s.errores};
+  const estado = Object.fromEntries(grupos.map(g=>[g,"Buscando…"]));
+  const t0 = Date.now(), filas = el("ul",{class:"clean small"}), reloj = el("span",{class:"muted small"});
+  const pinta = () => filas.replaceChildren(...Object.entries(estado).map(([g,e])=>el("li",null, el("b",{text:(GRUPOS_SEN[g]||"Análisis")+": "}), e)));
+  const tick = setInterval(()=>{ reloj.textContent = ` · ${Math.round((Date.now()-t0)/1000)} s`; }, 1000);
+  pinta();
+  host.replaceChildren(el("div",{class:"loading"}, el("div",{class:"spin"}), el("div",{style:"flex:1;min-width:0"},
+    el("b",{text:"Buscando señales del mercado en internet"}), reloj, el("br"),
+    el("span",{text:"Son 3 búsquedas a la vez; suelen tardar de 2 a 4 minutos. Cada parte se guarda en cuanto termina."}), filas)));
+  busy = true; paintBusy();
+  try{
+    const copia = JSON.parse(JSON.stringify(negocio));
+    await Promise.allSettled(grupos.map(g => run("consultar", "senales", copia, {grupo:g}).then(
+      r => { s.grupos[g] = r; delete s.errores[g]; estado[g] = `✓ ${arr(r.senales).length} señales`; negocio.senales = s; persist(negocio); pinta(); },
+      e => { s.errores[g] = msgErr(e); estado[g] = "✗ No se completó"; pinta(); })));
+    negocio.senales = s;
+    if (!senalesDe(s).length){ persist(negocio); toast(Object.keys(s.errores).length ? "La búsqueda no se completó. Intenta de nuevo." : "No se encontraron señales públicas para este negocio."); return; }
+    estado.resumen = "Calificando oportunidades…"; pinta();
+    await consolidarSenales(negocio);
+  }finally{ clearInterval(tick); busy = false; paintBusy(); if (actual === negocio) render(); }
+}
+async function consolidarSenales(negocio){
+  const s = negocio.senales;
+  try{
+    const r = await run("consultar", "senales_resumen", JSON.parse(JSON.stringify(negocio)));
+    delete s.errores?.resumen;
+    negocio.senales = {...s, ...r, grupos: s.grupos, errores: s.errores};
+    toast("Señales del mercado listas.");
+  }catch(e){ s.errores = {...s.errores, resumen: msgErr(e)}; toast(msgErr(e)); }
+  persist(negocio);
+}
+async function reintentarResumen(){
+  if (busy) return;
+  const negocio = actual; busy = true; paintBusy();
+  $("#senHost")?.replaceChildren(el("div",{class:"loading"}, el("div",{class:"spin"}), el("b",{text:"Calificando oportunidades…"})));
+  try{ await consolidarSenales(negocio); }finally{ busy = false; paintBusy(); if (actual === negocio) render(); }
+}
+function seccionSenales(){
+  const s = actual.senales, lista = senalesDe(s), ops = arr(s?.oportunidades);
+  const box = el("div",{id:"senHost",class:"sect"});
+  box.append(el("div",{class:"head"},
+    el("div",null, el("h3",{text:"Lo que dice el mercado"}),
+      el("p",{class:"small muted",text:"El consultor busca en internet señales públicas de personas y empresas de tu zona que necesitan lo que vendes: lo que piden, de qué se quejan y qué está pasando. Así los perfiles y las campañas se apoyan en evidencia real."})),
+    el("button",{class:"btn"+(s?"":" primary"),type:"button","data-ai":true,onclick:()=>pedirSenales()}, s ? "Actualizar señales" : "Buscar señales")));
+  if (!s){ box.append(el("div",{class:"empty"}, el("p",{text:"Aún no se buscan señales del mercado para este negocio."}), el("p",{class:"small",text:"Usa la oferta y la zona del perfil. Tarda de 2 a 4 minutos y cuenta como 4 consultas."}))); return box; }
+  const errs = Object.entries(s.errores||{});
+  errs.forEach(([g,m])=>box.append(el("div",{class:"banner"},
+    g==="resumen" ? "No se terminó de calificar las oportunidades. " : `No se completó «${GRUPOS_SEN[g]||g}». `, el("span",{class:"muted",text:m+" "}),
+    el("button",{class:"btn",type:"button","data-ai":true,onclick:()=>g==="resumen" ? reintentarResumen() : pedirSenales([g])}, "Reintentar"))));
+  if (s.resumen) box.append(el("p",{class:"lead",text:str(s.resumen)}));
+  if (ops.length) box.append(el("div",{class:"cards"}, ops.map(o=>{
+    const pts = o.puntos||{}, apoyo = arr(o.senales).map(i=>lista[i-1]).filter(Boolean);
+    return el("div",{class:"card"},
+      el("div",{class:"actions"}, el("span",{class:"pill"+(o.puntaje>=80?" p1":""),text:`${Number(o.puntaje)||0}/100`}), o.etapa && el("span",{class:"pill b2b",text:str(o.etapa)})),
+      el("h3",{text:str(o.segmento)}),
+      el("p",{class:"small",text:str(o.por_que)}),
+      el("p",{class:"small"}, el("b",{text:"Dónde encontrarlos: "}), str(o.donde)),
+      el("p",{class:"small muted",text:`Dolor ${pts.dolor??"—"} · Encaje ${pts.encaje??"—"} · Momento ${pts.momento??"—"} · Alcance ${pts.alcance??"—"} · Evidencia ${pts.evidencia??"—"} (de 5)`}),
+      apoyo.length && el("details",{class:"small"}, el("summary",{text:`Señales que la respaldan (${apoyo.length})`}),
+        el("ul",{class:"clean"}, apoyo.map(x=>el("li",null, str(x.senal), el("br"), el("span",{class:"muted",text:`${str(x.quien)} · ${str(x.tipo_fuente)} · ${str(x.fecha)||"sin fecha"} `}), fuenteLink(x))))),
+      o.mensaje && el("details",{class:"small"}, el("summary",{text:"Borrador de primer contacto"}),
+        el("p",{class:"quote small",text:str(o.mensaje)}),
+        el("p",{class:"note",text:"Es un borrador: Rumbo no envía mensajes. Revísalo y úsalo solo por canales públicos y profesionales."}),
+        el("button",{class:"btn ghost",type:"button",onclick:()=>copiar(str(o.mensaje))},"Copiar borrador")),
+      o.cuidado && el("p",{class:"small muted",text:"⚠ "+str(o.cuidado)}));
+  })));
+  else if (lista.length && !errs.some(([g])=>g==="resumen")) box.append(el("div",{class:"empty"}, el("p",{text:"Las señales encontradas no alcanzaron para una oportunidad sólida (50 puntos o más). Revisa la zona y la oferta del perfil, o busca de nuevo más adelante."})));
+  if (arr(s.patrones).length || arr(s.plan_7_dias).length) box.append(el("div",{class:"grid2"},
+    el("div",{class:"panel sect"}, el("h3",{text:"Patrones que se repiten"}), el("ul",{class:"clean"}, arr(s.patrones).map(x=>el("li",null, el("b",{text:str(x.titulo)+(x.cuantas?` (${x.cuantas})`:"")+": "}), str(x.idea))))),
+    el("div",{class:"panel sect"}, el("h3",{text:"Valida en 7 días antes de invertir"}), el("ul",{class:"clean"}, arr(s.plan_7_dias).map(x=>el("li",null, el("b",{text:str(x.dia)+": "}), str(x.accion)))))));
+  if (lista.length) box.append(el("details",{class:"small"}, el("summary",{text:`Todas las señales encontradas (${lista.length})`}),
+    ...Object.keys(GRUPOS_SEN).filter(g=>s.grupos?.[g]).map(g=>el("div",{class:"sect"}, el("b",{text:GRUPOS_SEN[g]}),
+      el("ul",{class:"clean"}, arr(s.grupos[g].senales).map(x=>el("li",null, str(x.senal), x.cita && el("span",{class:"muted",text:` «${str(x.cita)}»`}), el("br"),
+        el("span",{class:"muted",text:`${str(x.quien)} · ${str(x.tipo_fuente)} · ${str(x.fecha)||"sin fecha"} `}), fuenteLink(x)))),
+      s.grupos[g].notas && el("p",{class:"note",text:str(s.grupos[g].notas)})))));
+  const bs = Object.values(s.grupos||{}).map(g=>g._busqueda||{});
+  const sum = k => bs.reduce((n,b)=>n+(Number(b[k])||0),0);
+  box.append(el("p",{class:"note",text:`Posibles clientes según señales públicas, no clientes confirmados. Investigado el ${new Date(s._generado||Date.now()).toLocaleDateString("es-MX")} (${sum("busquedas")} búsquedas, ${sum("paginas")} páginas${sum("resenas")?`, ${sum("resenas")} reseñas de Google Maps`:""}).${s.descartadas?` ${s.descartadas} oportunidades con menos de 50 puntos quedaron fuera.`:""} Verifica cada señal antes de citarla.`}));
+  return box;
 }
 
 /* 4. Campañas */
@@ -954,7 +1057,11 @@ function campCard(c){
     el("div",{class:"cards"}, arr(c.anuncios).map(a=>el("div",{class:"ad"},
       el("span",{class:"pill",text:str(a.formato)}), el("span",{class:"t",text:str(a.titular)}), el("p",{class:"small",text:str(a.texto)}),
       el("span",{class:"cta",text:str(a.cta)}), el("p",{class:"note"}, el("b",{text:"Visual: "}), str(a.idea_visual)),
-      el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(`${str(a.titular)}\n\n${str(a.texto)}\n\n${str(a.cta)}`)},"Copiar texto")))),
+      el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(`${str(a.titular)}\n\n${str(a.texto)}\n\n${str(a.cta)}`)},"Copiar texto"),
+      a.visual ? el("details",{class:"brief"}, el("summary",{text:"Brief para la IA de imagen o video"}),
+        vozLarga(a.visual).length ? el("p",{class:"small",style:"color:var(--warn)",text:"Frases de voz largas para su tiempo (pueden cortarse o empalmarse): escena "+vozLarga(a.visual).join(", ")+". Acórtalas antes de generar."}) : null,
+        el("pre",{text:briefVisual(a,c)}),
+        el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(briefVisual(a,c))},"Copiar brief")) : null))),
     el("div",{class:"grid2"},
       el("div",{class:"sect"}, el("h3",{text:"Embudo y seguimiento"}), el("ol",{class:"clean small"}, arr(c.embudo).map(e=>el("li",null, el("b",{text:str(e.etapa)+": "}), str(e.accion))))),
       el("div",{class:"sect"}, el("h3",{text:"Metas"}), el("ul",{class:"clean small"}, arr(c.kpis).map(k=>el("li",null, el("b",{text:str(k.metrica)+": "}), str(k.meta)))))),
@@ -1003,7 +1110,7 @@ function seccionPropuestas(){
         pr.costo_referencia && el("p",null, el("b",{text:"Costo de referencia: "}), str(pr.costo_referencia)),
         arr(pr.ventajas).length && el("ul",{class:"clean"}, arr(pr.ventajas).map(x=>el("li",{text:"✓ "+str(x)}))),
         arr(pr.riesgos).length && el("ul",{class:"clean muted"}, arr(pr.riesgos).map(x=>el("li",{text:"⚠ "+str(x)}))),
-        /^https?:/.test(str(pr.fuente)) && el("a",{href:str(pr.fuente),target:"_blank",rel:"noopener"},"Ver fuente"))),
+        fuenteLink(pr))),
     el("div",{class:"actions",style:"margin-top:auto"},
       el("button",{class:"btn primary",type:"button","data-ai":true,onclick:()=>{ pedirCampana(opcionesDe(pr)); $("#campHost")?.scrollIntoView({behavior:"smooth"}); }},"Diseñar esta campaña"),
       el("button",{class:"btn ghost",type:"button",onclick:()=>ajustarPropuesta(pr)},"Ajustar antes"))))));
@@ -1051,6 +1158,53 @@ function seccionDistancias(){
     box.append(el("p",{class:"note",text:`Calculado el ${new Date(r._generado).toLocaleDateString("es-MX")} con Google Maps, sin tráfico. Revisa la última columna: si Google ubicó otro lugar, agrega la colonia o la ciudad y vuelve a calcular.`}));
   }
   return box;
+}
+/* Brief del visual: el modelo da los datos; las reglas fijas contra textos cortados o encimados van aquí. */
+const MEDIDAS = {"9:16":"1080 × 1920 px","4:5":"1080 × 1350 px","1:1":"1080 × 1080 px","16:9":"1920 × 1080 px"};
+const segundos = t => { const m = str(t).match(/(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[2].replace(",","."))-parseFloat(m[1].replace(",",".")) : 0; };
+const palabras = t => str(t).trim().split(/\s+/).filter(Boolean).length;
+/* Escenas cuya voz pasa de 2.5 palabras por segundo: no caben y se cortan o se empalman. */
+function vozLarga(v){ return arr(v.guion).map((g,i)=>segundos(g.tiempo)>0 && palabras(g.voz)>segundos(g.tiempo)*2.5 ? i+1 : 0).filter(Boolean); }
+function briefVisual(a, c){
+  const v = a.visual || {}, prop = MEDIDAS[v.proporcion] ? v.proporcion : "1:1", dur = Number(v.duracion_s) || 0;
+  const guion = arr(v.guion), textos = arr(v.textos), video = guion.length > 0;
+  const margen = prop === "9:16"
+    ? "deja libres 250 px arriba, 400 px abajo y 65 px a cada lado (ahí la app pone el nombre de la cuenta, los botones y la descripción)"
+    : "deja libre al menos el 8 % de cada borde (unos 90 px)";
+  const L = [
+    `BRIEF PARA IA · ${str(a.formato)} · ${str(c.plataforma)}`,
+    `Formato: ${prop} ${{"9:16":"vertical","4:5":"vertical","1:1":"cuadrado","16:9":"horizontal"}[prop]}, ${MEDIDAS[prop]}${dur ? `, duración total ${dur} s` : ""}.`,
+    "", "1. ESCENA", str(v.escena),
+    `Estilo: ${str(v.estilo) || "fotografía realista, natural"}. Colores: ${str(v.colores) || "los de la marca"}.`
+  ];
+  if (textos.length){
+    L.push("", "2. TEXTOS EN PANTALLA (cópialos exactamente, letra por letra, con acentos y signos)");
+    textos.forEach(t=>L.push(`- «${str(t.texto)}» → zona ${str(t.posicion) || "centro"}${t.cuando ? ", " + str(t.cuando) : ""}`));
+    L.push("Reglas para los textos:",
+      "- Escribe solo estos textos. No agregues, traduzcas, resumas ni cambies ninguna palabra.",
+      "- Cada texto completo, en máximo 2 líneas, sin cortar palabras ni partirlas con guion.",
+      `- Margen de seguridad: ${margen}. Ningún texto toca ni se sale de los bordes.`,
+      "- Los textos no se enciman entre sí ni tapan caras, manos o el producto. Si el fondo es muy cargado, pon una franja o recuadro liso detrás.",
+      "- Una sola tipografía sans serif gruesa, en alto contraste con el fondo y tamaño legible en un celular.");
+  } else L.push("", "2. TEXTOS EN PANTALLA", "- Ninguno. La imagen va sin texto.");
+  if (video){
+    L.push("", "3. GUION DE VOZ EN OFF Y SUBTÍTULOS");
+    guion.forEach((g,i)=>L.push(`Escena ${i+1} · ${str(g.tiempo)}`, `  Imagen: ${str(g.imagen)}`, `  Voz: «${str(g.voz)}»`, `  Subtítulo: «${str(g.voz)}»`));
+    L.push("Reglas para la voz y los subtítulos:",
+      "- El narrador dice exactamente estas frases, en español latino neutro, a ritmo tranquilo y claro.",
+      "- Cada frase empieza y termina dentro de su escena. Deja medio segundo de silencio antes de cada cambio de escena; ninguna frase se corta ni se empalma con la siguiente.",
+      "- Los subtítulos son idénticos a la voz, máximo 2 líneas a la vez, aparecen y desaparecen con su frase.",
+      `- Los subtítulos van en la parte inferior dentro del margen de seguridad y no se enciman con los textos en pantalla.`,
+      "- Música de fondo suave, siempre por debajo de la voz.");
+  }
+  L.push("", `${video ? 4 : 3}. NO INCLUIR`,
+    "- Ningún texto distinto a los indicados, letras deformes ni palabras inventadas.",
+    "- Logotipos, marcas o marcas de agua que no sean del negocio.",
+    "- Manos, dedos o rostros deformes.");
+  arr(v.evitar).forEach(x=>L.push("- " + str(x)));
+  L.push("", "El copy largo del anuncio NO va en la imagen; se escribe aparte en la publicación.");
+  if (textos.length) L.push("Si tu herramienta no escribe bien los textos: genera la imagen sin ningún texto, deja libres esas zonas y agrega los textos después en Canva o CapCut.");
+  return L.join("\n");
 }
 function pedirCampana(o){
   generar({ tipo:"campana", opciones:o, host: $("#campHost"), label:"Diseñando la campaña",
@@ -1179,10 +1333,22 @@ function planMarkdown(b){
     L.push("### Indicadores"); arr(d.kpis).forEach(k=>L.push(`- ${k.nombre}: ${k.meta} (${k.por_que})`));
     if (arr(d.riesgos).length){ L.push("", "### Alertas"); arr(d.riesgos).forEach(r=>L.push("- "+r)); }
   }
+  const sen = b.senales;
+  if (arr(sen?.oportunidades).length){
+    const lista = senalesDe(sen);
+    L.push("", "## Lo que dice el mercado", "_Posibles clientes según señales públicas, no clientes confirmados._", "", str(sen.resumen));
+    arr(sen.oportunidades).forEach(o=>{
+      L.push("", `### ${o.segmento} (${o.puntaje}/100, ${o.etapa})`, str(o.por_que), `- Dónde encontrarlos: ${str(o.donde)}`);
+      arr(o.senales).map(i=>lista[i-1]).filter(Boolean).forEach(x=>L.push(`- Señal: ${x.senal} (${x.tipo_fuente}, ${x.fecha||"sin fecha"}${x.fuente?`, ${x.fuente}`:""}${x.verificada===false?", fuente no verificada":""})`));
+      if (o.mensaje) L.push(`- Borrador de primer contacto: «${o.mensaje}»`);
+    });
+    if (arr(sen.patrones).length){ L.push("", "### Patrones que se repiten"); arr(sen.patrones).forEach(x=>L.push(`- **${x.titulo}**: ${x.idea}`)); }
+    if (arr(sen.plan_7_dias).length){ L.push("", "### Valida en 7 días"); arr(sen.plan_7_dias).forEach(x=>L.push(`- ${x.dia}: ${x.accion}`)); }
+  }
   if (b.personas){ L.push("", "## Clientes ideales"); arr(b.personas).forEach(x=>{ L.push(`### ${x.nombre} (${x.tipo||"B2C"})`, str(x.perfil), `- Necesita: ${x.necesidad}`, `- Objeciones: ${arr(x.objeciones).join("; ")}`, `- Mensaje: «${x.mensaje}»`, `- Oferta: ${x.oferta}`, ""); }); }
   arr(b.campanas).forEach(c=>{
     L.push("", `## Campaña: ${c.nombre}`, `${c.plataforma} · ${c.objetivo}`, "", str(c.estrategia), "", `Presupuesto: ${c.presupuesto?.diario}/día durante ${c.presupuesto?.duracion_dias} días (total ${c.presupuesto?.total})`);
-    arr(c.anuncios).forEach((a,i)=>L.push("", `**Anuncio ${i+1} (${a.formato}): ${a.titular}**`, str(a.texto), `Botón: ${a.cta}`, `Visual: ${a.idea_visual}`));
+    arr(c.anuncios).forEach((a,i)=>L.push("", `**Anuncio ${i+1} (${a.formato}): ${a.titular}**`, str(a.texto), `Botón: ${a.cta}`, `Visual: ${a.idea_visual}`, ...(a.visual ? ["", "```", briefVisual(a,c), "```"] : [])));
   });
   if (b.contenido){ L.push("", "## Calendario de contenido"); arr(b.contenido.semanas).forEach(s=>{ L.push(`### Semana ${s.semana}: ${s.tema}`); arr(s.piezas).forEach(x=>L.push(`- ${x.dia} · ${x.canal} · ${x.formato}: ${x.idea}. ${x.copy}`)); }); }
   return L.join("\n");
