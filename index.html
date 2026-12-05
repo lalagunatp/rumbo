@@ -133,6 +133,11 @@ details>summary{cursor:pointer;color:var(--primary);font-weight:600}
 .ad .t{font-weight:700}
 .ad .brief summary{cursor:pointer;font-size:.82rem;font-weight:600}
 .ad .brief pre{white-space:pre-wrap;font-size:.75rem;line-height:1.45;background:var(--primary-soft);border-radius:6px;padding:10px;margin:8px 0;max-height:320px;overflow:auto}
+.guia{border-left:3px solid var(--primary)}
+.guia .sel{background:var(--primary-soft);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.guia .sel.alt{background:var(--accent-soft)}
+.guia summary{cursor:pointer;font-weight:600}
+.guia a.btn{color:var(--ink);text-decoration:none}
 .ad .cta{align-self:flex-start;font-size:.8rem;font-weight:600;background:var(--primary);color:var(--primary-ink);padding:3px 10px;border-radius:6px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -1009,6 +1014,253 @@ function seccionSenales(){
 }
 
 /* 4. Campañas */
+/* Guía de montaje por plataforma. Revisada en noviembre de 2026: los menús cambian seguido, actualízala aquí.
+   obj: qué elegir en la plataforma según el objetivo de la app. alt = la plataforma no es la mejor para ese objetivo. */
+const GUIA_FECHA = "noviembre de 2026";
+const GUIAS = {
+  "Meta (Facebook + Instagram)": {
+    donde: ["Administrador de anuncios de Meta", "https://adsmanager.facebook.com"],
+    antes: [
+      "Un portafolio comercial (business.facebook.com) con tu página de Facebook, tu cuenta de Instagram y la cuenta publicitaria conectadas.",
+      "Método de pago en la cuenta publicitaria y, si Meta lo pide, el negocio verificado.",
+      "Si vendes o captas en tu sitio: el píxel de Meta y la API de conversiones instalados, con los eventos de compra o registro.",
+      "Si quieres mensajes: tu número de WhatsApp Business conectado a la página."
+    ],
+    niveles: [
+      ["Campaña", "Pulsa «+ Crear», elige el objetivo (abajo te decimos cuál) y deja activada la configuración Advantage+ que Meta trae por defecto en Ventas, Clientes potenciales y Promoción de la app. El presupuesto puede ir aquí (presupuesto de campaña Advantage+)."],
+      ["Conjunto de anuncios", "Elige la ubicación de la conversión (sitio web, formulario instantáneo, WhatsApp, Messenger, Instagram o llamadas). En Público, Advantage+ toma tu edad, ubicación e intereses como sugerencias, no como límites; fija como control solo la ubicación geográfica y la edad mínima. Deja las ubicaciones Advantage+."],
+      ["Anuncio", "Elige la identidad (página e Instagram), sube 3 o más versiones (Reel 9:16, imagen 4:5, carrusel), pega el texto y el titular de la campaña de Rumbo y elige el botón. Activa el píxel o el formulario en «Seguimiento»."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "Objetivo «Interacción» (o «Clientes potenciales» si buscas prospectos calificados) → ubicación de la conversión «Apps de mensajes» → WhatsApp.", nota: "Escribe un mensaje de bienvenida y 3 preguntas frecuentes en la plantilla del chat; así el cliente empieza a escribir con un toque." },
+      "Prospectos (formulario)": { sel: "Objetivo «Clientes potenciales» → ubicación de la conversión «Formularios instantáneos».", nota: "Elige «Mayor intención» si te llegan prospectos poco serios: agrega un paso de revisión antes de enviar. Pide máximo 3 o 4 datos." },
+      "Ventas en línea": { sel: "Objetivo «Ventas» → ubicación «Sitio web» (o «Sitio web y app») → evento de conversión «Compra».", nota: "Sin el píxel registrando compras, Meta no puede optimizar: empieza con «Agregar al carrito» si aún no tienes ventas suficientes." },
+      "Visitas al local": { sel: "Objetivo «Reconocimiento» (alcance) con ubicación por radio de 1 a 5 km alrededor del local, o «Tráfico» hacia WhatsApp o tu ficha de Google Maps.", nota: "Meta ya no tiene un objetivo de visitas a la tienda para la mayoría de los negocios; mide con un código o una pregunta en caja («¿cómo nos conociste?»)." },
+      "Reconocimiento de marca": { sel: "Objetivo «Reconocimiento» → meta de rendimiento «Maximizar el alcance» o «Maximizar el recuerdo del anuncio».", nota: "Limita la frecuencia a 2 o 3 impresiones por semana para no cansar al público." },
+      "Tráfico al sitio web": { sel: "Objetivo «Tráfico» → ubicación «Sitio web» → meta «Maximizar visitas a la página de destino».", nota: "Usa «visitas a la página de destino» y no «clics en el enlace»: cuenta solo a quien sí esperó a que cargara la página." },
+      "Reactivar clientes anteriores": { sel: "Objetivo «Ventas» o «Interacción» → en Público, «Crear público personalizado» → «Lista de clientes» (sube correos y teléfonos).", nota: "Solo sube contactos que aceptaron recibir publicidad. Meta pide una lista de al menos 100 personas para que funcione." }
+    },
+    captura: [
+      "Formularios instantáneos: en Meta Business Suite → Centro de clientes potenciales, o en Todas las herramientas → Formularios instantáneos → Descargar. Solo se pueden descargar los de los últimos 90 días: bájalos cada semana o conecta tu CRM.",
+      "Mensajes de WhatsApp, Messenger e Instagram: llegan a la bandeja de Meta Business Suite y a la app de WhatsApp Business; los que vienen de anuncios también aparecen en el Centro de clientes potenciales.",
+      "Compras y registros del sitio: los registra el píxel; se ven en el Administrador de eventos y en la columna «Resultados»."
+    ],
+    medir: ["Costo por resultado (por mensaje, por prospecto o por compra)", "Frecuencia (arriba de 3 por semana, cambia los anuncios)", "CTR del enlace y retorno de la inversión publicitaria (ROAS) en ventas"],
+    novedades: [
+      "Las campañas de Ventas, Clientes potenciales y App se crean ya en modo Advantage+: Meta decide ubicaciones y amplía el público; tus intereses son sugerencias.",
+      "WhatsApp aparece como destino en Tráfico, Interacción, Clientes potenciales y Ventas; en algunas cuentas los anuncios a WhatsApp ya incluyen preguntas de calificación dentro del chat."
+    ]
+  },
+  "Google Búsqueda": {
+    donde: ["Google Ads", "https://ads.google.com"],
+    antes: [
+      "Cuenta de Google Ads con facturación (usa el modo experto, no el «modo inteligente», para ver todas las opciones).",
+      "La etiqueta de Google en tu sitio y al menos una conversión creada en Objetivos → Conversiones (compra, formulario, clic a WhatsApp o llamada).",
+      "Una página de destino que responda exactamente a lo que la gente busca."
+    ],
+    niveles: [
+      ["Campaña", "«+ Nueva campaña» → elige el objetivo → tipo de campaña «Búsqueda». Puja con «Conversiones» (o «Clics» la primera semana si aún no tienes datos). Ubicación: «Presencia: personas que están en tus ubicaciones», no «interés»."],
+      ["Grupo de anuncios", "Un grupo por tema de búsqueda con 10 a 20 palabras clave. Agrega palabras clave negativas (gratis, empleo, curso, etc.). Si activas AI Max, revisa cada semana el informe de términos de búsqueda."],
+      ["Anuncio", "Anuncio de búsqueda adaptable: hasta 15 títulos de 30 caracteres y 4 descripciones de 90. Agrega recursos: vínculos a sitio, texto destacado, llamada, ubicación y formulario de clientes potenciales si aplica."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "Objetivo «Clientes potenciales» → Búsqueda → agrega el recurso de mensaje o un vínculo a wa.me en tu página, y crea la conversión «clic en WhatsApp».", nota: "Google Búsqueda es más fuerte con llamadas y formularios; para conversaciones de WhatsApp suele rendir más Meta.", alt: true },
+      "Prospectos (formulario)": { sel: "Objetivo «Clientes potenciales» → Búsqueda → recurso de «Formulario de clientes potenciales» y/o formulario en tu sitio como conversión.", nota: "Agrega también el recurso de llamada: en Búsqueda mucha gente prefiere marcar." },
+      "Ventas en línea": { sel: "Objetivo «Ventas» → Búsqueda (palabras de compra) y, si tienes catálogo, Shopping o Máximo rendimiento con Merchant Center.", nota: "Puja con «Maximizar valor de conversión» cuando tengas 30 o más ventas al mes." },
+      "Visitas al local": { sel: "Objetivo «Visitas y promociones en el local» si está disponible; si no, Búsqueda con recurso de ubicación (Perfil de Empresa vinculado) y recurso de llamada.", nota: "Usa la ubicación por radio alrededor del local y palabras como «cerca de mí»." },
+      "Reconocimiento de marca": { sel: "Búsqueda no sirve para dar a conocer: la gente ya tiene que buscarte. Usa YouTube o Demand Gen.", alt: true },
+      "Tráfico al sitio web": { sel: "Objetivo «Tráfico al sitio web» → Búsqueda → puja «Maximizar clics» con un CPC máximo.", nota: "Pasa a pujar por conversiones en cuanto midas formularios o compras." },
+      "Reactivar clientes anteriores": { sel: "Búsqueda → en Audiencias agrega tu lista de clientes (Customer Match) o visitantes anteriores en modo «Observación» y súbeles la puja.", nota: "Customer Match pide cuenta con buen historial y cumplimiento de políticas; no siempre está disponible en cuentas nuevas.", alt: true }
+    },
+    captura: [
+      "Formularios de clientes potenciales: Google Ads → Campañas → Recursos → Formularios de clientes potenciales → descargar. Bájalos seguido o conecta un webhook o Zapier: Google no los guarda para siempre.",
+      "Llamadas desde el anuncio: Objetivos → Conversiones (registra llamadas de 60 s o más).",
+      "Formularios, compras y clics a WhatsApp en tu sitio: los registra la etiqueta de Google como conversiones."
+    ],
+    medir: ["Costo por conversión", "Tasa de conversión de la página", "Porcentaje de impresiones (si es bajo, falta presupuesto o calidad)", "Términos de búsqueda irrelevantes que debes negativizar"],
+    novedades: [
+      "AI Max para Búsqueda salió de beta en 2026 y desde septiembre absorbe los anuncios dinámicos, los recursos automáticos y la concordancia amplia a nivel campaña: amplía tus palabras clave sola. Contrólala con negativas y revisando términos.",
+      "Las campañas de Servicios Locales se están pasando a Máximo rendimiento con pago por prospecto (primero en EE. UU.; otros países en 2027)."
+    ]
+  },
+  "Google Perfil de Empresa / Maps": {
+    donde: ["Perfil de Empresa de Google + Google Ads", "https://business.google.com"],
+    antes: [
+      "Perfil de Empresa verificado, con categoría principal correcta, horario, fotos reales, productos o servicios y teléfono o WhatsApp.",
+      "Reseñas recientes contestadas: es lo que más pesa en Maps.",
+      "Para anunciarte en Maps: vincula el perfil a Google Ads en Herramientas → Administrador de datos o Recursos de ubicación."
+    ],
+    niveles: [
+      ["Perfil (gratis)", "Publica una novedad u oferta por semana, sube fotos cada mes y pide reseñas con un enlace o QR en caja. Responde todas las reseñas en menos de 48 h."],
+      ["Campaña", "En Google Ads: «+ Nueva campaña» → objetivo «Visitas y promociones en el local» o «Ventas» → tipo «Máximo rendimiento» con tus ubicaciones del perfil. Alternativa: Búsqueda con recurso de ubicación."],
+      ["Recursos", "Fotos, títulos y descripciones (Máximo rendimiento los combina para Maps, Búsqueda, YouTube y más). Agrega la oferta de Rumbo como texto destacado."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "En el perfil pon tu WhatsApp como teléfono o en el sitio web (wa.me/…). Google retiró el chat del perfil en 2024.", nota: "Mide los clics al sitio y las llamadas en Rendimiento.", alt: true },
+      "Prospectos (formulario)": { sel: "Máximo rendimiento con objetivo «Clientes potenciales» y tus ubicaciones, o Búsqueda con formulario de clientes potenciales.", alt: true },
+      "Ventas en línea": { sel: "El perfil ayuda poco a vender en línea. Usa Búsqueda o Shopping.", alt: true },
+      "Visitas al local": { sel: "Perfil optimizado + Máximo rendimiento con objetivo «Visitas y promociones en el local» (o Búsqueda con recurso de ubicación).", nota: "El objetivo de visitas al local requiere ubicaciones vinculadas y suficientes datos; si no aparece, usa «Ventas» con conversión de «indicaciones» o «llamadas»." },
+      "Reconocimiento de marca": { sel: "Perfil completo + publicaciones semanales. Para alcance pagado cerca del local usa YouTube o Demand Gen con radio.", alt: true },
+      "Tráfico al sitio web": { sel: "Búsqueda con recurso de ubicación y enlace a tu sitio.", alt: true },
+      "Reactivar clientes anteriores": { sel: "Publica ofertas en el perfil y pide reseñas a clientes anteriores; para anuncios a tu lista usa Meta o WhatsApp.", alt: true }
+    },
+    captura: [
+      "Llamadas, solicitudes de cómo llegar, clics al sitio y búsquedas: en tu perfil → Rendimiento.",
+      "Reseñas: en el perfil → Reseñas (contéstalas ahí).",
+      "Conversiones de los anuncios (indicaciones, llamadas, visitas estimadas): Google Ads → Objetivos → Conversiones."
+    ],
+    medir: ["Solicitudes de indicaciones", "Llamadas desde el perfil", "Número y calificación de reseñas", "Costo por visita o por llamada en Google Ads"],
+    novedades: [
+      "Máximo rendimiento ya muestra reportes por canal (Búsqueda, Maps, YouTube, Display) y acepta palabras negativas a nivel campaña.",
+      "Demand Gen empezó a llegar también a inventario de Google Maps."
+    ]
+  },
+  "TikTok": {
+    donde: ["TikTok Ads Manager", "https://ads.tiktok.com"],
+    antes: [
+      "Cuenta de TikTok Ads Manager (idealmente dentro de un Business Center) con método de pago.",
+      "Tu cuenta de TikTok de empresa vinculada para usar Spark Ads (anuncios con tus publicaciones orgánicas).",
+      "Si vendes o captas en tu sitio: el píxel de TikTok y la API de eventos con tus eventos de compra o registro.",
+      "Videos verticales 9:16 grabados con celular, con gancho en los primeros 2 segundos."
+    ],
+    niveles: [
+      ["Campaña", "«Crear» → elige el objetivo. Activa Smart+ si quieres que TikTok automatice público, ubicaciones y combinaciones de anuncios (recomendado con poco tiempo)."],
+      ["Grupo de anuncios", "Elige la ubicación de optimización (sitio web, formulario instantáneo, mensajes directos de TikTok o apps de mensajería). Público: ubicación y edad; deja la segmentación automática. Presupuesto diario y puja «Máximos resultados»."],
+      ["Anuncio", "Sube 3 a 5 videos o usa Spark Ads con tus publicaciones. Pega el texto de Rumbo (máx. 100 caracteres visibles) y elige el llamado a la acción."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "Objetivo «Generación de clientes potenciales» → ubicación «Apps de mensajería instantánea» → WhatsApp (o «Mensajes directos de TikTok»).", nota: "Si no aparece WhatsApp en tu cuenta, usa «Tráfico» a un enlace wa.me." },
+      "Prospectos (formulario)": { sel: "Objetivo «Generación de clientes potenciales» → ubicación «Formulario instantáneo» → crea el formulario en la sección Destino del anuncio.", nota: "Con Smart+ la meta es «envío de formulario» y TikTok coloca los anuncios solo." },
+      "Ventas en línea": { sel: "Objetivo «Ventas» → «Sitio web» → evento «Completar pago» (o TikTok Shop si vendes ahí).", nota: "Sin píxel con compras, optimiza primero por «Agregar al carrito»." },
+      "Visitas al local": { sel: "Objetivo «Alcance» con ubicación por ciudad o código postal cercano y video que muestre cómo llegar.", nota: "TikTok no mide visitas al local; usa un código de descuento del video.", alt: true },
+      "Reconocimiento de marca": { sel: "Objetivo «Alcance» o «Visualizaciones de video» (vistas de 6 s o reproducción enfocada).", nota: "TikTok premia videos que parezcan contenido normal, no anuncios." },
+      "Tráfico al sitio web": { sel: "Objetivo «Tráfico» → «Sitio web» → optimizar por «Vista de página de destino».", nota: "Tu página debe cargar rápido en celular: el público de TikTok abandona en segundos." },
+      "Reactivar clientes anteriores": { sel: "En el grupo de anuncios → Audiencias → «Crear audiencia» → «Archivo de clientes» (sube correos o teléfonos), con objetivo Ventas o Tráfico.", nota: "Las listas chicas casi no entregan en TikTok; necesitas al menos 1,000 contactos.", alt: true }
+    },
+    captura: [
+      "Formularios instantáneos: Ads Manager → Herramientas → Centro de clientes potenciales → descargar CSV. TikTok guarda los datos 90 días: descárgalos cada semana o conecta tu CRM.",
+      "Mensajes directos de TikTok: en la bandeja de tu cuenta de empresa o en Business Center.",
+      "Conversiones del sitio: Herramientas → Administrador de eventos (píxel)."
+    ],
+    medir: ["Costo por resultado", "Tasa de retención a 2 y 6 segundos (si la gente se va, cambia el gancho)", "CTR", "Frecuencia: cambia los videos cada 1 o 2 semanas"],
+    novedades: [
+      "Smart+ ya está disponible para Generación de clientes potenciales con destinos sitio web, formulario, mensajes directos y apps de mensajería; no permite elegir ubicaciones a mano.",
+      "TikTok agregó objetivos de consideración como «Consideración de marca»; disponibilidad según la cuenta."
+    ]
+  },
+  "LinkedIn": {
+    donde: ["LinkedIn Campaign Manager", "https://www.linkedin.com/campaignmanager"],
+    antes: [
+      "Página de empresa en LinkedIn (no basta un perfil personal) y cuenta de Campaign Manager con tarjeta.",
+      "Insight Tag de LinkedIn en tu sitio si quieres medir conversiones o reimpactar visitantes.",
+      "Presupuesto suficiente: el costo por clic en LinkedIn suele ser varias veces el de Meta; planea al menos el mínimo diario que pide la plataforma por campaña."
+    ],
+    niveles: [
+      ["Grupo de campañas", "Agrupa campañas del mismo objetivo y define fechas y presupuesto total."],
+      ["Campaña", "Elige el objetivo, el público (ubicación + cargo, función, nivel, sector o tamaño de empresa) y el formato (imagen, video, documento, carrusel). Desactiva «Audience Expansion» si quieres un público exacto. Mantén el público arriba de 50,000 personas."],
+      ["Anuncio", "Texto de introducción (los primeros 150 caracteres son los que se ven), titular, imagen 1:1 o 4:5 y botón."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "LinkedIn no tiene anuncios a WhatsApp. Usa «Generación de contactos» con formulario y da seguimiento por WhatsApp o correo.", alt: true },
+      "Prospectos (formulario)": { sel: "Objetivo «Generación de contactos» → formato con «Formulario de generación de contactos» (se llena solo con los datos del perfil).", nota: "Pide máximo 3 o 4 campos; agrega una pregunta de calificación (tamaño de empresa o necesidad)." },
+      "Ventas en línea": { sel: "Objetivo «Conversiones en el sitio web» con el Insight Tag. Solo tiene sentido en ventas B2B de ticket alto.", alt: true },
+      "Visitas al local": { sel: "LinkedIn no sirve para visitas al local. Usa Google Perfil de Empresa o Meta.", alt: true },
+      "Reconocimiento de marca": { sel: "Objetivo «Reconocimiento de marca» (pago por mil impresiones) o «Visualizaciones de video».", nota: "Ideal para que los decisores conozcan tu empresa antes de que ventas los contacte." },
+      "Tráfico al sitio web": { sel: "Objetivo «Visitas al sitio web» con anuncio de imagen o documento.", nota: "Envía a una página con un recurso útil (guía, caso de éxito), no a tu inicio." },
+      "Reactivar clientes anteriores": { sel: "Objetivo «Interacción» o «Generación de contactos» → público «Matched Audiences» → sube tu lista de contactos o de empresas.", nota: "LinkedIn necesita al menos 300 coincidencias para mostrar el anuncio." }
+    },
+    captura: [
+      "Formularios: Campaign Manager → Activos de la cuenta → Formularios de generación de contactos → descargar. Los datos quedan disponibles 90 días; conecta tu CRM o descárgalos cada semana.",
+      "Conversiones del sitio: Activos de la cuenta → Conversiones (con el Insight Tag).",
+      "Comentarios y mensajes: en tu página de empresa."
+    ],
+    medir: ["Costo por contacto", "Tasa de llenado del formulario (arriba de 10 % es buena)", "Calidad: cuántos contactos sí encajan con tu cliente ideal", "CTR (0.5 % o más en imagen)"],
+    novedades: [
+      "LinkedIn empuja las campañas «Accelerate», donde la IA arma público y anuncio a partir de tu sitio; úsalas solo si no tienes un público definido."
+    ]
+  },
+  "YouTube": {
+    donde: ["Google Ads (campañas de YouTube)", "https://ads.google.com"],
+    antes: [
+      "Canal de YouTube vinculado a Google Ads (Herramientas → Cuentas vinculadas → YouTube) y los videos subidos ahí (pueden ir como no listados).",
+      "Etiqueta de Google y conversiones si buscas prospectos o ventas.",
+      "Videos en 16:9 para YouTube normal y 9:16 para Shorts, con la marca y la oferta en los primeros 5 segundos."
+    ],
+    niveles: [
+      ["Campaña", "«+ Nueva campaña» → objetivo → tipo «Video» (alcance o vistas) o «Demand Gen» (prospectos, ventas, tráfico). Las antiguas campañas de video para acción ya se pasaron a Demand Gen."],
+      ["Grupo de anuncios", "Ubicación, idioma, edad y segmentos (intereses, búsquedas personalizadas, tus listas). En Demand Gen puedes elegir dónde salir: YouTube, Shorts, Discover, Gmail o Display."],
+      ["Anuncio", "Pega la URL del video de YouTube, titular, descripción y llamado a la acción. En Demand Gen sube también imágenes por si el sistema las usa."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "Demand Gen con objetivo «Clientes potenciales» y destino una página con botón de WhatsApp (conversión «clic en WhatsApp»).", nota: "Para conversaciones directas suele rendir más Meta.", alt: true },
+      "Prospectos (formulario)": { sel: "Demand Gen → objetivo «Clientes potenciales» → conversión de formulario en tu sitio o recurso de formulario si tu cuenta lo ofrece." },
+      "Ventas en línea": { sel: "Demand Gen → objetivo «Ventas» (con feed de Merchant Center si vendes productos)." },
+      "Visitas al local": { sel: "Video «Alcance» o Demand Gen con ubicación por radio y recurso de ubicación.", alt: true },
+      "Reconocimiento de marca": { sel: "Objetivo «Alcance y notoriedad de la marca» → tipo Video → subtipo «Alcance eficiente» o «Vistas de video».", nota: "Anuncios saltables de 15 a 30 s; los bumper de 6 s sirven para recordar." },
+      "Tráfico al sitio web": { sel: "Demand Gen → objetivo «Tráfico al sitio web».", alt: true },
+      "Reactivar clientes anteriores": { sel: "Demand Gen → segmentos → «Tus datos» (lista de clientes o personas que vieron tus videos).", nota: "Muy útil para recordar a quien ya vio tu video y no compró." }
+    },
+    captura: [
+      "Vistas, alcance y retención: Google Ads (columnas de video) y YouTube Studio → Estadísticas.",
+      "Prospectos y ventas: Google Ads → Objetivos → Conversiones (desde tu sitio o el formulario).",
+      "Comentarios: YouTube Studio → Comentarios."
+    ],
+    medir: ["Costo por vista o por mil impresiones", "Porcentaje de reproducción al 25 % y 50 %", "Costo por conversión en Demand Gen", "Búsquedas de tu marca después de la campaña"],
+    novedades: [
+      "Demand Gen reemplaza a las campañas de video para acción y ya cubre YouTube, Shorts, Discover, Gmail y Display; se puede elegir el canal.",
+      "Asset Studio de Google Ads genera y adapta videos y proporciones (vertical, cuadrado, horizontal) dentro de la campaña."
+    ]
+  },
+  "WhatsApp (mensajes directos)": {
+    donde: ["App WhatsApp Business o WhatsApp Business Platform (API)", "https://business.whatsapp.com"],
+    antes: [
+      "App WhatsApp Business (gratis) con perfil completo: logo, horario, dirección, catálogo y mensaje de bienvenida y ausencia.",
+      "Para envíos masivos o automatización: WhatsApp Business Platform (API) a través de un proveedor, con plantillas aprobadas por Meta.",
+      "Permiso del cliente: solo escribe con fines de venta a quien aceptó recibir mensajes (guárdalo en tu registro de consentimiento)."
+    ],
+    niveles: [
+      ["Organiza", "Usa etiquetas (Nuevo, Cotización, Pagado, Recompra) y respuestas rápidas con tus precios y preguntas frecuentes."],
+      ["Envía", "App: listas de difusión (solo llegan a quien tiene tu número guardado). API: plantillas de marketing con imagen y botón, que se cobran por mensaje entregado."],
+      ["Atrae", "Para que te escriban gente nueva: en la app, «Herramientas para empresas» → «Anunciar» crea un anuncio de Meta hacia tu chat; o desde el Administrador de anuncios (ver Meta)."]
+    ],
+    obj: {
+      "Mensajes por WhatsApp": { sel: "Anuncio a WhatsApp desde la app («Anunciar») o desde el Administrador de anuncios de Meta, más mensaje de bienvenida y respuestas rápidas.", nota: "Contesta en menos de 5 minutos: el interés cae muy rápido." },
+      "Prospectos (formulario)": { sel: "Usa etiquetas como tu lista de prospectos. Con la API puedes usar WhatsApp Flows para pedir los datos como formulario dentro del chat." },
+      "Ventas en línea": { sel: "Catálogo de la app + enlaces de pago (o pago dentro del chat si tu proveedor lo ofrece en tu país)." },
+      "Visitas al local": { sel: "Comparte tu ubicación fija en el perfil y manda recordatorios de cita un día antes.", alt: true },
+      "Reconocimiento de marca": { sel: "WhatsApp no sirve para que te conozcan: solo llega a quien ya tiene tu número. Usa Meta o TikTok.", alt: true },
+      "Tráfico al sitio web": { sel: "Comparte enlaces en estados y difusiones, pero no es su fuerte.", alt: true },
+      "Reactivar clientes anteriores": { sel: "Listas de difusión por etiqueta (app) o plantilla de marketing con oferta y botón (API).", nota: "Un mensaje cada 2 a 4 semanas como máximo; si muchos te bloquean, Meta limita tu número." }
+    },
+    captura: [
+      "Conversaciones y etiquetas: en la app WhatsApp Business (o en la bandeja de tu proveedor de API).",
+      "Chats que vienen de anuncios: Meta Business Suite → Centro de clientes potenciales y el Administrador de anuncios (columna «Conversaciones iniciadas»).",
+      "Estadísticas de la app: Herramientas para empresas → Estadísticas (mensajes enviados, entregados y leídos)."
+    ],
+    medir: ["Tiempo de primera respuesta", "Conversaciones que terminan en venta", "Bloqueos o reportes después de una difusión", "Costo por conversación si vienen de anuncios"],
+    novedades: [
+      "En la API, Meta cobra por cada mensaje entregado según su categoría (marketing, utilidad o autenticación) y el país del cliente; revisa la tarifa vigente de México con tu proveedor.",
+      "Los mensajes desde la app WhatsApp Business siguen sin costo de Meta."
+    ]
+  }
+};
+function guiaPanel(plat, obj, abierta){
+  const g = GUIAS[plat]; if (!g) return null;
+  const o = g.obj[obj];
+  const ul = (titulo, xs) => el("div",{class:"sect"}, el("h3",{text:titulo}), el("ul",{class:"clean small"}, xs.map(x=>el("li",{text:x}))));
+  return el("div",{class:"panel sect guia"},
+    el("div",{class:"head"}, el("div",null, el("span",{class:"eyebrow",text:"Guía para montarla"}), el("h3",{text:plat})),
+      el("a",{class:"btn ghost small",href:g.donde[1],target:"_blank",rel:"noopener"}, "Abrir "+g.donde[0])),
+    o && el("div",{class:"sel"+(o.alt?" alt":"")}, el("span",{class:"small"}, el("b",{text:o.alt ? `Ojo: ${plat} no es la mejor opción para «${obj}». ` : `Para «${obj}», elige: `}), o.sel),
+      o.nota && el("span",{class:"note",text:o.nota})),
+    el("details",{open:abierta||null}, el("summary",{text:"Paso a paso, dónde llega la información y qué medir"}),
+      el("div",{class:"sect",style:"margin-top:12px"},
+        ul("Antes de empezar", g.antes),
+        el("div",{class:"sect"}, el("h3",{text:"Qué seleccionar y llenar"}), el("ol",{class:"clean small"}, g.niveles.map(([n,t])=>el("li",null, el("b",{text:n+": "}), t)))),
+        el("div",{class:"grid2"}, ul("Dónde se captura la información", g.captura), ul("Qué medir", g.medir)),
+        ul("Cambios recientes", g.novedades),
+        el("p",{class:"note",text:`Revisado en ${GUIA_FECHA}. Las plataformas cambian nombres y menús seguido; si algo no aparece igual, búscalo por su nombre en la ayuda de la plataforma.`}))));
+}
 let campSeg = "";
 function vCampanas(v){
   v.append(head("Etapa 4","Campañas digitales","Primero el consultor te propone 3 campañas. Elige una (o define la tuya) y él arma la estructura, los anuncios y las metas."));
@@ -1032,6 +1284,9 @@ function vCampanas(v){
     el("div",{class:"field"}, el("label",{for:"c_oferta",text:"Oferta o gancho (opcional)"}), oferta)
   ), el("div",{class:"actions",style:"margin-top:16px"},
     el("button",{class:"btn primary",type:"button","data-ai":true,onclick:()=>{ const idea = campIdea; campIdea = ""; pedirCampana({seg:seg.value||"Público general del negocio",plat:plat.value,obj:obj.value,pres:Number(pres.value)||0,dur:dur.value,oferta:oferta.value,idea}); }},"Crear campaña"))));
+  const guia = el("div",{id:"campGuia",class:"sect"}); v.append(guia);
+  const verGuia = () => guia.replaceChildren(guiaPanel(plat.value, obj.value) || "");
+  plat.addEventListener("change", verGuia); obj.addEventListener("change", verGuia); verGuia();
   const host = el("div",{id:"campHost",class:"sect"}); v.append(host);
   const list = el("div",{class:"sect"}); v.append(list);
   if (!actual.campanas?.length){ host.append(el("div",{class:"empty"}, el("p",{text:"Aún no hay campañas. Llena el formulario y pulsa «Crear campaña»."}))); return; }
@@ -1066,7 +1321,8 @@ function campCard(c){
       el("div",{class:"sect"}, el("h3",{text:"Embudo y seguimiento"}), el("ol",{class:"clean small"}, arr(c.embudo).map(e=>el("li",null, el("b",{text:str(e.etapa)+": "}), str(e.accion))))),
       el("div",{class:"sect"}, el("h3",{text:"Metas"}), el("ul",{class:"clean small"}, arr(c.kpis).map(k=>el("li",null, el("b",{text:str(k.metrica)+": "}), str(k.meta)))))),
     arr(c.cumplimiento).length ? el("div",{class:"banner small"}, el("b",{text:"Revisa antes de publicar: "}), el("ul",{class:"clean"}, arr(c.cumplimiento).map(x=>el("li",{text:str(x)})))) : null,
-    c.siguiente_paso && el("p",{class:"small"}, el("b",{text:"Siguiente paso: "}), str(c.siguiente_paso))
+    c.siguiente_paso && el("p",{class:"small"}, el("b",{text:"Siguiente paso: "}), str(c.siguiente_paso)),
+    guiaPanel(c._plat || str(c.plataforma), c._obj)
   );
 }
 /* Propuestas de campaña: 3 opciones apoyadas en búsquedas en internet, antes de que el cliente elija. Viven en perfil.propuestas. */
@@ -1083,6 +1339,7 @@ function ajustarPropuesta(pr){
     if (e.tagName === "SELECT" && val && ![...e.options].some(x=>x.value===val)) e.append(el("option",{value:val},val));
     e.value = val; };
   pon("c_seg", o.seg); pon("c_plat", o.plat); pon("c_obj", o.obj); pon("c_pres", o.pres); pon("c_dur", o.dur); pon("c_oferta", o.oferta);
+  $("#c_obj")?.dispatchEvent(new Event("change")); // actualiza la guía de montaje
   campIdea = o.idea;
   $("#campForm")?.scrollIntoView({behavior:"smooth"}); toast("Propuesta copiada al formulario. Ajústala y pulsa «Crear campaña».");
 }
@@ -1207,8 +1464,10 @@ function briefVisual(a, c){
   return L.join("\n");
 }
 function pedirCampana(o){
+  // Cómo se configura hoy ese objetivo en la plataforma: el consultor usa los nombres actuales (también desde las propuestas).
+  o = {...o, montaje: o.montaje || str(GUIAS[o.plat]?.obj[o.obj]?.sel)};
   generar({ tipo:"campana", opciones:o, host: $("#campHost"), label:"Diseñando la campaña",
-    onDone: d => { d._id = uid(); d._creado = new Date().toISOString(); actual.campanas = [...arr(actual.campanas), d]; save(); render(); toast("Campaña lista."); } });
+    onDone: d => { d._id = uid(); d._creado = new Date().toISOString(); d._plat = o.plat; d._obj = o.obj; actual.campanas = [...arr(actual.campanas), d]; save(); render(); toast("Campaña lista."); } });
 }
 
 /* 5. Contenido */
