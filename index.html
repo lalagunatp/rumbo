@@ -1362,9 +1362,15 @@ function campCard(c){
       el("div",{class:"sect"}, el("h3",{text:"Embudo y seguimiento"}), el("ol",{class:"clean small"}, arr(c.embudo).map(e=>el("li",null, el("b",{text:str(e.etapa)+": "}), str(e.accion))))),
       el("div",{class:"sect"}, el("h3",{text:"Metas"}), el("ul",{class:"clean small"}, arr(c.kpis).map(k=>el("li",null, el("b",{text:str(k.metrica)+": "}), str(k.meta)))))),
     arr(c.cumplimiento).length ? el("div",{class:"banner small"}, el("b",{text:"Revisa antes de publicar: "}), el("ul",{class:"clean"}, arr(c.cumplimiento).map(x=>el("li",{text:str(x)})))) : null,
+    arr(c.respuestas_whatsapp).length ? el("div",{class:"sect"}, el("h3",{text:"Respuestas para WhatsApp"}),
+      el("p",{class:"small muted",text:"Pégalas en tu WhatsApp Business. Cambia lo que va entre [corchetes] por tu dato."}),
+      arr(c.respuestas_whatsapp).map(r=>el("div",{class:"ad"},
+        el("b",{class:"small",text:str(r.pregunta)}), el("p",{class:"small",text:str(r.respuesta)}),
+        el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(str(r.respuesta))},"Copiar respuesta"),
+        el("a",{class:"btn ghost small",href:waLink("", str(r.respuesta)),target:"_blank",rel:"noopener"},"Abrir en WhatsApp")))) : null,
     c.siguiente_paso && el("p",{class:"small"}, el("b",{text:"Siguiente paso: "}), str(c.siguiente_paso)),
     guiaPanel(c._plat || str(c.plataforma), c._obj)
-  );
+    );
 }
 /* Propuestas de campaña: 3 opciones apoyadas en búsquedas en internet, antes de que el cliente elija. Viven en perfil.propuestas. */
 function pedirPropuestas(){
