@@ -1,0 +1,18 @@
+{
+  "id": "/rumbo/?modo=completo",
+  "name": "Rumbo · Consultor de marketing",
+  "short_name": "Rumbo",
+  "description": "Consultor virtual de marketing y ventas para tu negocio y el de tus clientes.",
+  "lang": "es-MX",
+  "start_url": "./?modo=completo",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0D1412",
+  "theme_color": "#15201C",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
