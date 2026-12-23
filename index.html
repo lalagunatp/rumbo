@@ -1333,6 +1333,20 @@ function vCampanas(v){
   if (!actual.campanas?.length){ host.append(el("div",{class:"empty"}, el("p",{text:"Aún no hay campañas. Llena el formulario y pulsa «Crear campaña»."}))); return; }
   actual.campanas.slice().reverse().forEach(c=>list.append(campCard(c)));
 }
+/* Oferta y textos de Google Búsqueda: las campañas creadas antes de estos campos no los traen y se muestran igual que siempre. */
+function ofertaLineas(c){
+  const o = c.oferta || {};
+  return [["Qué recibe",o.que_recibe],["Por qué confiar",o.confianza],["Por qué ahora",o.por_que_ahora]].filter(x=>str(x[1]).trim()).map(([k,t])=>[k,str(t)]);
+}
+function busquedaPanel(b){
+  if (!b || !(arr(b.titulos).length || arr(b.descripciones).length)) return null;
+  const lista = (titulo, xs, max) => arr(xs).length ? el("div",{class:"sect"}, el("h3",{text:max ? `${titulo} (máx. ${max} caracteres)` : titulo}),
+    el("ul",{class:"clean small"}, arr(xs).map(x=>{ const t = str(x), n = [...t].length, pasa = max && n > max;
+      return el("li",null, t, max ? el("span",{class:"note",style:pasa ? "color:var(--warn)" : ""}, ` ${n}${pasa ? " · muy largo, acórtalo" : ""}`) : null); })),
+    el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(arr(xs).map(str).join("\n"))},"Copiar lista")) : null;
+  return el("div",{class:"sect"}, el("div",{class:"grid2"}, lista("Títulos para Google",b.titulos,30), lista("Descripciones para Google",b.descripciones,90)),
+    lista("Palabras negativas por revisar",b.negativas));
+}
 function campCard(c){
   const pr = c.presupuesto||{}, pu = c.publico||{};
   return el("div",{class:"panel sect"},
@@ -1349,15 +1363,18 @@ function campCard(c){
         el("li",null, el("b",{text:"Intereses o palabras clave: "}), arr(pu.intereses).join(", ")),
         arr(pu.exclusiones).length ? el("li",null, el("b",{text:"Excluir: "}), arr(pu.exclusiones).join(", ")) : null)),
       el("div",{class:"sect"}, el("h3",{text:"Estructura"}), el("ul",{class:"clean small"}, arr(c.estructura).map(s=>el("li",null, el("b",{text:str(s.conjunto)+": "}), str(s.detalle)))))),
+    ofertaLineas(c).length ? el("div",{class:"sect"}, el("h3",{text:"Oferta"}), el("ul",{class:"clean small"}, ofertaLineas(c).map(([k,t])=>el("li",null, el("b",{text:k+": "}), t)))) : null,
     el("h3",{text:"Anuncios"}),
     el("div",{class:"cards"}, arr(c.anuncios).map(a=>el("div",{class:"ad"},
-      el("span",{class:"pill",text:str(a.formato)}), el("span",{class:"t",text:str(a.titular)}), el("p",{class:"small",text:str(a.texto)}),
+      el("span",{class:"pill",text:[str(a.formato), a.angulo && "ángulo: "+str(a.angulo)].filter(Boolean).join(" · ")}), el("span",{class:"t",text:str(a.titular)}), el("p",{class:"small",text:str(a.texto)}),
       el("span",{class:"cta",text:str(a.cta)}), el("p",{class:"note"}, el("b",{text:"Visual: "}), str(a.idea_visual)),
+      a.hipotesis ? el("p",{class:"note"}, el("b",{text:"Qué se prueba: "}), str(a.hipotesis)) : null,
       el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(`${str(a.titular)}\n\n${str(a.texto)}\n\n${str(a.cta)}`)},"Copiar texto"),
       a.visual ? el("details",{class:"brief"}, el("summary",{text:"Brief para la IA de imagen o video"}),
         vozLarga(a.visual).length ? el("p",{class:"small",style:"color:var(--warn)",text:"Frases de voz largas para su tiempo (pueden cortarse o empalmarse): escena "+vozLarga(a.visual).join(", ")+". Acórtalas antes de generar."}) : null,
         el("pre",{text:briefVisual(a,c)}),
         el("button",{class:"btn ghost small",type:"button",onclick:()=>copiar(briefVisual(a,c))},"Copiar brief")) : null))),
+    busquedaPanel(c.busqueda),
     el("div",{class:"grid2"},
       el("div",{class:"sect"}, el("h3",{text:"Embudo y seguimiento"}), el("ol",{class:"clean small"}, arr(c.embudo).map(e=>el("li",null, el("b",{text:str(e.etapa)+": "}), str(e.accion))))),
       el("div",{class:"sect"}, el("h3",{text:"Metas"}), el("ul",{class:"clean small"}, arr(c.kpis).map(k=>el("li",null, el("b",{text:str(k.metrica)+": "}), str(k.meta)))))),
@@ -1654,7 +1671,10 @@ function planMarkdown(b){
   if (b.personas){ L.push("", "## Clientes ideales"); arr(b.personas).forEach(x=>{ L.push(`### ${x.nombre} (${x.tipo||"B2C"})`, str(x.perfil), `- Necesita: ${x.necesidad}`, `- Objeciones: ${arr(x.objeciones).join("; ")}`, `- Mensaje: «${x.mensaje}»`, `- Oferta: ${x.oferta}`, ""); }); }
   arr(b.campanas).forEach(c=>{
     L.push("", `## Campaña: ${c.nombre}`, `${c.plataforma} · ${c.objetivo}`, "", str(c.estrategia), "", `Presupuesto: ${c.presupuesto?.diario}/día durante ${c.presupuesto?.duracion_dias} días (total ${c.presupuesto?.total})`);
-    arr(c.anuncios).forEach((a,i)=>L.push("", `**Anuncio ${i+1} (${a.formato}): ${a.titular}**`, str(a.texto), `Botón: ${a.cta}`, `Visual: ${a.idea_visual}`, ...(a.visual ? ["", "```", briefVisual(a,c), "```"] : [])));
+    ofertaLineas(c).forEach(([k,t])=>L.push(`- ${k}: ${t}`));
+    arr(c.anuncios).forEach((a,i)=>L.push("", `**Anuncio ${i+1} (${a.formato}): ${a.titular}**`, str(a.texto), `Botón: ${a.cta}`, `Visual: ${a.idea_visual}`, ...(a.hipotesis ? [`Qué se prueba: ${a.hipotesis}`] : []), ...(a.visual ? ["", "```", briefVisual(a,c), "```"] : [])));
+    [["Títulos para Google","titulos"],["Descripciones para Google","descripciones"],["Palabras negativas por revisar","negativas"]].forEach(([k,q])=>{
+      if (arr(c.busqueda?.[q]).length) L.push("", `**${k}**`, ...arr(c.busqueda[q]).map(x=>`- ${str(x)}`)); });
   });
   if (b.contenido){ L.push("", "## Calendario de contenido"); arr(b.contenido.semanas).forEach(s=>{ L.push(`### Semana ${s.semana}: ${s.tema}`); arr(s.piezas).forEach(x=>L.push(`- ${x.dia} · ${x.canal} · ${x.formato}: ${x.idea}. ${x.copy}`)); }); }
   return L.join("\n");
